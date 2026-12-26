@@ -1,0 +1,15 @@
+﻿name: IA Portatil
+version: 0.0.1
+schema: v1
+
+models:
+  - name: IA Local (127.0.0.1:8080)
+    provider: openai
+    model: local-model
+    apiBase: http://127.0.0.1:8080/v1
+    apiKey: local
+    useResponsesApi: false
+    roles:
+      - chat
+      - edit
+      - apply

@@ -1,0 +1,4 @@
+﻿Coloca aqui las tres subcarpetas del motor llama.cpp (copiadas desde LM Studio):
+  - cuda12\  (PCs con GPU NVIDIA)
+  - vulkan\  (PCs con graficos integrados Intel o AMD)
+  - cpu\     (Respaldo universal solo procesador)

@@ -1,0 +1,17 @@
+﻿# Modelos pesados (.gguf)
+*.gguf
+*.bin
+LMStudio/
+models/*.gguf
+
+# Motores y librerias compiladas
+bin/cuda12/
+bin/vulkan/
+bin/cpu/
+*.dll
+*.exe
+
+# Temporales de Windows
+Thumbs.db
+desktop.ini
+*.log
