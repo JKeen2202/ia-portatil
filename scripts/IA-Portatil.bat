@@ -74,7 +74,10 @@ echo Cargando: %MODEL%
 echo Servidor API en: http://127.0.0.1:8080
 echo.
 
-"%MOTOR%\llama-server.exe" -m "%MODEL%" -c 8192 -ngl %NGL% --host 127.0.0.1 --port 8080
+set "PATH=%MOTOR%;%PATH%"
+pushd "%MOTOR%"
+llama-server.exe -m "%MODEL%" -c 8192 -ngl %NGL% --host 127.0.0.1 --port 8080
+popd
 
 echo.
 echo El servidor se ha detenido.
