@@ -1,0 +1,51 @@
+﻿================================================================
+           GUIA PASO A PASO - IA PORTATIL EN WINDOWS
+   (Compatible con cualquier letra de disco y con/sin NVIDIA)
+================================================================
+
+1. DONDE PONER TUS MODELOS Y MOTORES
+----------------------------------------------------------------
+  - Copia tus archivos .gguf dentro de:
+      ia-portatil\models\
+
+  - Desde una PC con LM Studio instalado, copia los 3 motores a bin\:
+      $base = "$env:USERPROFILE\.lmstudio\extensions\backends"
+      New-Item -ItemType Directory -Force -Path "bin\cuda12","bin\vulkan","bin\cpu" | Out-Null
+      Copy-Item "$base\llama.cpp-win-x86_64-nvidia-cuda12-avx2-2.89.0\*" "bin\cuda12" -Recurse -Force
+      Copy-Item "$base\llama.cpp-win-x86_64-vulkan-avx2-2.89.0\*"        "bin\vulkan" -Recurse -Force
+      Copy-Item "$base\llama.cpp-win-x86_64-avx2-2.89.0\*"               "bin\cpu"    -Recurse -Force
+
+  Verificacion: No deben existir archivos *cuda* ni cublas* en bin\cpu.
+
+2. INSTALAR LA FUNCION GLOBAL `ia` EN POWERSHELL
+----------------------------------------------------------------
+  Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+  New-Item -ItemType File -Path $PROFILE -Force | Out-Null
+  Get-Content "F:\ia-portatil\configs\powershell-profile.ps1" | Set-Content -Path $PROFILE -Encoding UTF8
+  . $PROFILE
+
+  Comandos disponibles:
+    ia                -> Muestra panel de estado, GPU y motor optimo
+    ia start          -> Arranca con el mejor motor disponible
+    ia start cpu      -> Arranca forzando CPU (-ngl 0)
+    ia stop           -> Detiene llama-server.exe
+    ia "tu pregunta"  -> Envia una consulta al servidor local
+
+3. USO SIN CONFIGURAR NADA (CUALQUIER LAPTOP)
+----------------------------------------------------------------
+  - Servidor: scripts\IA-Portatil.bat (o scripts\IA-Portatil.bat cpu)
+  - Consulta: scripts\ia.cmd "Que es una direccion IP?"
+
+4. CONECTAR CON VISUAL STUDIO CODE (CONTINUE)
+----------------------------------------------------------------
+  - Instala la extension: Continue (Continue.continue)
+  - Copia configs\continue-config.yaml hacia:
+      %USERPROFILE%\.continue\config.yaml
+  - Presiona Ctrl + L, selecciona "IA Local (127.0.0.1:8080)"
+  - Para editar codigo seleccionado usa Ctrl + I
+
+5. ERRORES COMUNES
+----------------------------------------------------------------
+  - Falta nvcuda.dll: la PC no tiene NVIDIA. Usa Vulkan o IA-Portatil.bat cpu.
+  - Falta VCRUNTIME140.dll: instala Visual C++ Redistributable x64.
+  - 404 en el navegador al abrir :8080: normal, es un servidor API (/v1).
