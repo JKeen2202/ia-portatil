@@ -1,46 +1,99 @@
-﻿# IA Portatil (Windows & Linux)
+# IA Portátil (Windows & Linux)
 
-Entorno local y portatil para ejecutar modelos **LLM en formato `.gguf`** desde un disco externo o USB en **Windows y Linux**, compartiendo los mismos modelos y sin depender de la letra de unidad (`D:`, `E:`, `F:`) ni de tener GPU NVIDIA.
+Entorno local y portátil para ejecutar modelos **LLM en formato `.gguf`** desde un disco externo o memoria USB en **Windows y Linux**, compartiendo los mismos modelos y sin depender de la letra de unidad (`D:`, `E:`, `F:`), sin requerir conexión a internet y sin necesidad obligatoria de tener GPU NVIDIA.
 
-![Windows](https://img.shields.io/badge/OS-Windows-0078D6?logo=windows&logoColor=white)
-![Linux](https://img.shields.io/badge/OS-Linux-FCC624?logo=linux&logoColor=black)
+![Windows](https://img.shields.io/badge/OS-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)
+![Linux](https://img.shields.io/badge/OS-Linux%20(Ubuntu)-FCC624?logo=linux&logoColor=black)
 ![API](https://img.shields.io/badge/API-OpenAI%20Compatible-412991)
-![Portatil](https://img.shields.io/badge/Motores-CUDA%20%7C%20Vulkan%20%7C%20CPU-2EA44F)
+![Motores](https://img.shields.io/badge/Motores-CUDA%2012%20%7C%20Vulkan%20%7C%20CPU-2EA44F)
+![Sin%20Rastro](https://img.shields.io/badge/Modo-Sin%20Rastro%20(PC%20Prestada)-informational)
 
-## Caracteristicas
-- **Multiplataforma:** comparte `models/` entre Windows y Linux (Ubuntu).
-- **Comando global `ia`:** estado, arranque, parada y consultas en PowerShell (`configs/powershell-profile.ps1`) y Bash (`configs/bashrc-ia.sh`).
-- **Deteccion automatica:** elige `cuda12` (NVIDIA) -> `vulkan` (Intel/AMD) -> `cpu` (`-ngl 0`).
-- **Modo sin rastro (PC prestada):** ejecutalo desde `scripts/` sin tocar `$PROFILE`, `~/.bashrc`, `.gitconfig` ni VS Code.
-- **API local:** levanta `llama-server` en `http://127.0.0.1:8080/v1`.
-- **VS Code:** plantilla para **Continue** en `configs/continue-config.yaml`.
+---
 
-## Estructura
-- `scripts/`: `IA-Portatil.bat`, `Preguntar.ps1`, `ia.cmd` (Windows) y `ia-portatil.sh`, `preguntar.sh` (Linux).
-- `configs/`: `powershell-profile.ps1`, `bashrc-ia.sh`, `continue-config.yaml`.
-- `bin/` (ignorado por Git): `cuda12/`, `vulkan/`, `cpu/` (Windows) y `linux/{cuda12,vulkan,cpu}/` (Linux).
-- `models/` (ignorado por Git): archivos `.gguf` compartidos.
+## Tabla de contenidos
 
-## Compatibilidad de motores
-| Equipo | Motor | Windows | Linux |
+1. [Características](#-características)
+2. [Requisitos mínimos y recomendados](#-requisitos-mínimos-y-recomendados)
+3. [Estructura del proyecto](#-estructura-del-proyecto)
+4. [Compatibilidad de motores](#-compatibilidad-de-motores)
+5. [Inicio rápido — Windows](#-inicio-rápido--windows)
+6. [Inicio rápido — Linux / Ubuntu](#-inicio-rápido--linux--ubuntu)
+7. [Referencia de comandos (`ia`)](#-referencia-de-comandos-ia)
+8. [Modo sin rastro (PC prestada)](#-modo-sin-rastro-pc-prestada)
+9. [Integración con VS Code (Continue)](#-integración-con-vs-code-continue)
+10. [API local compatible con OpenAI](#-api-local-compatible-con-openai)
+11. [Solución de problemas](#-solución-de-problemas)
+12. [Privacidad, seguridad y Git](#-privacidad-seguridad-y-git)
+13. [Autor](#-autor)
+
+---
+
+## ✨ Características
+
+- **Multiplataforma:** comparte la misma carpeta `models/` entre Windows y Linux (Ubuntu) sin duplicar archivos `.gguf`.
+- **Independiente de la unidad:** funciona sin importar si el disco monta en `D:`, `E:`, `F:` o `/media/$USER/<disco>`.
+- **Comando global `ia`:** consulta el estado, arranca, detiene y envía preguntas desde PowerShell (`configs/powershell-profile.ps1`) y Bash (`configs/bashrc-ia.sh`).
+- **Detección automática de aceleración:** evalúa y selecciona en orden `cuda12` (NVIDIA) → `vulkan` (Intel / AMD) → `cpu` (`-ngl 0`).
+- **Modo sin rastro (PC prestada):** se ejecuta directo desde `scripts/` sin modificar `$PROFILE`, `~/.bashrc`, `.gitconfig` ni configuraciones de VS Code.
+- **API local estándar:** levanta `llama-server` en `http://127.0.0.1:8080/v1`, compatible con clientes OpenAI.
+- **Integración con VS Code:** incluye plantilla lista para la extensión **Continue** en `configs/continue-config.yaml`.
+- **100 % offline y privado:** una vez copiados los binarios y modelos, ningún prompt ni dato sale de tu equipo.
+
+---
+
+## 📋 Requisitos mínimos y recomendados
+
+### Hardware (Windows y Linux)
+
+| Componente | Mínimo | Recomendado | Notas |
 | :--- | :--- | :--- | :--- |
-| NVIDIA | `cuda12` (`-ngl 999`) | `ia start` / `scripts\IA-Portatil.bat` | `ia start` / `bash scripts/ia-portatil.sh` |
-| Intel / AMD | `vulkan` (`-ngl 999`) | `ia start` / `scripts\IA-Portatil.bat` | `ia start` / `bash scripts/ia-portatil.sh` |
-| CPU | `cpu` (`-ngl 0`) | `ia start cpu` / `scripts\IA-Portatil.bat cpu` | `ia start cpu` / `bash scripts/ia-portatil.sh cpu` |
+| **Arquitectura CPU** | x86_64 (64-bit) | x86_64 moderna (AVX2) | AVX2 mejora notablemente el rendimiento en modo `cpu` |
+| **RAM** | 8 GB | 16 GB o más | Para modelos ~3B–4B (Q4) bastan 8 GB; para ~7B–8B conviene 16 GB |
+| **Almacenamiento** | 5–10 GB libres | SSD externo USB 3.0+ (20 GB+ libres) | Un USB 2.0 funciona, pero la carga inicial del modelo será lenta |
+| **GPU / VRAM** | No requerida (modo `cpu`) | NVIDIA (4 GB+ VRAM, CUDA 12) o Intel/AMD (Vulkan) | Permite descarga total de capas (`-ngl 999`) |
+| **Sistema de archivos** | exFAT o NTFS | exFAT (si alternas Windows y Linux) | Permite leer/escribir modelos y scripts en ambos SO sin permisos complejos |
 
-## Inicio rapido (Windows)
-1. Copia los motores `cuda12`, `vulkan` y `cpu` en `bin\`.
-2. **Importante (CUDA 12):** copia tambien las DLL de `vendor\win-llama-cuda12-vendor-v2` de LM Studio (`cudart64_12.dll`, `cublas64_12.dll`, `cublasLt64_12.dll`) en `bin\cuda12\`.
-3. Coloca tus `.gguf` en `models\`.
-4. Opcional: instala `configs\powershell-profile.ps1` en `$PROFILE` y usa `ia start`.
+### Software — Windows
 
-## Inicio rapido (Linux / Ubuntu)
-1. Coloca los binarios de Linux en `bin/linux/{cuda12,vulkan,cpu}/`.
-2. Instala dependencias y permisos: `sudo apt install -y curl jq && chmod +x bin/linux/*/llama-server scripts/*.sh`
-3. Opcional: `cat configs/bashrc-ia.sh >> ~/.bashrc && source ~/.bashrc`
-4. Usa `ia start` o `bash scripts/ia-portatil.sh` y pregunta con `bash scripts/preguntar.sh "Hola"`.
+- **Sistema operativo:** Windows 10 o Windows 11 (64-bit).
+- **Shell:** PowerShell 5.1+ (preinstalado) o PowerShell 7+.
+- **Binarios requeridos:** `llama-server.exe` en `bin\cuda12\`, `bin\vulkan\` o `bin\cpu\`.
+- **Para modo NVIDIA (`cuda12`):** controladores NVIDIA actualizados y las 3 DLL de `vendor\win-llama-cuda12-vendor-v2` de LM Studio (`cudart64_12.dll`, `cublas64_12.dll`, `cublasLt64_12.dll`) dentro de `bin\cuda12\`.
+- **Para modo `vulkan`:** controladores gráficos Intel/AMD/NVIDIA con soporte Vulkan.
+- **Permisos de ejecución:** si PowerShell bloquea `Preguntar.ps1`, puedes ejecutarlo con `-ExecutionPolicy Bypass`.
 
-## VS Code (Continue)
-Copia `configs/continue-config.yaml` a `~/.continue/config.yaml` (Windows: `%USERPROFILE%\.continue\config.yaml`) y usa `Ctrl + L` seleccionando **IA Local (127.0.0.1:8080)**.
+### Software — Linux / Ubuntu
 
-> Los modelos `.gguf` y los binarios (`.exe`, `.dll`, `.so`) estan excluidos en `.gitignore`.
+- **Sistema operativo:** Ubuntu 22.04 / 24.04 (64-bit) u otra distribución Linux moderna.
+- **Shell:** Bash.
+- **Dependencias del sistema:** `curl` y `jq`.
+- **Binarios requeridos:** ejecutable `llama-server` (con permisos `+x`) en `bin/linux/{cuda12,vulkan,cpu}/`.
+- **Librerías gráficas (opcional):** drivers NVIDIA/CUDA para `cuda12` o `libvulkan1` / drivers Mesa para `vulkan`.
+
+---
+
+## 📁 Estructura del proyecto
+
+```text
+ia-portatil/
+├── scripts/
+│   ├── IA-Portatil.bat          # Lanzador principal para Windows (doble clic o CLI)
+│   ├── Preguntar.ps1            # Cliente de consultas rápidas en PowerShell
+│   ├── ia.cmd                   # Atajo de consola para Windows (CMD / PowerShell)
+│   ├── ia-portatil.sh           # Lanzador principal para Linux / Ubuntu
+│   └── preguntar.sh             # Cliente de consultas rápidas en Bash
+├── configs/
+│   ├── powershell-profile.ps1   # Función global 'ia' para PowerShell ($PROFILE)
+│   ├── bashrc-ia.sh             # Función global 'ia' para Bash (~/.bashrc)
+│   └── continue-config.yaml     # Plantilla para la extensión Continue en VS Code
+├── bin/                         # [Ignorado por Git] Binarios de llama-server
+│   ├── cuda12/                  # Windows NVIDIA + DLLs de CUDA 12
+│   ├── vulkan/                  # Windows Intel / AMD (Vulkan)
+│   ├── cpu/                     # Windows CPU
+│   └── linux/
+│       ├── cuda12/              # Linux NVIDIA (llama-server + .so si aplica)
+│       ├── vulkan/              # Linux Intel / AMD (Vulkan)
+│       └── cpu/                 # Linux CPU
+├── models/                      # [Ignorado por Git] Modelos .gguf compartidos
+├── .gitignore                   # Excluye .gguf, .exe, .dll, .so y temporales
+└── README.md
