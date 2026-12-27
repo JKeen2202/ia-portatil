@@ -7,6 +7,9 @@ Entorno local y portátil para ejecutar modelos **LLM en formato `.gguf`** desde
 ![API](https://img.shields.io/badge/API-OpenAI%20Compatible-412991)
 ![Motores](https://img.shields.io/badge/Motores-CUDA%2012%20%7C%20Vulkan%20%7C%20CPU-2EA44F)
 ![Sin%20Rastro](https://img.shields.io/badge/Modo-Sin%20Rastro%20(PC%20Prestada)-informational)
+![Offline](https://img.shields.io/badge/Privacidad-100%25%20Offline-success)
+![License: MIT](https://img.shields.io/badge/Licencia-MIT-blue.svg)
+![GitHub repo](https://img.shields.io/badge/GitHub-JKeen2202%2Fia--portatil-181717?logo=github)
 
 ---
 
@@ -24,7 +27,9 @@ Entorno local y portátil para ejecutar modelos **LLM en formato `.gguf`** desde
 10. [API local compatible con OpenAI](#-api-local-compatible-con-openai)
 11. [Solución de problemas](#-solución-de-problemas)
 12. [Privacidad, seguridad y Git](#-privacidad-seguridad-y-git)
-13. [Autor](#-autor)
+13. [Créditos y agradecimientos](#-créditos-y-agradecimientos)
+14. [Licencia](#-licencia)
+15. [Autor](#-autor)
 
 ---
 
@@ -96,4 +101,5 @@ ia-portatil/
 │       └── cpu/                 # Linux CPU
 ├── models/                      # [Ignorado por Git] Modelos .gguf compartidos
 ├── .gitignore                   # Excluye .gguf, .exe, .dll, .so y temporales
+├── LICENSE                      # Licencia MIT
 └── README.md
